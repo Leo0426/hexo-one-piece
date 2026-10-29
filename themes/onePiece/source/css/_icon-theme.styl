@@ -1,0 +1,106 @@
+// Line art and full-color artwork need different treatments. Never invert
+// arbitrary images or font icons: those inherit their component's text color.
+:root {
+  --icon-muted: var(--grey-6);
+  --icon-line-light: invert(1) brightness(1.25) drop-shadow(0 .0625rem .1rem rgba(0, 0, 0, .5));
+  --icon-line-day: drop-shadow(0 .0625rem .0625rem rgba(7, 25, 35, .16));
+  --icon-line-filter: var(--icon-line-day);
+  --icon-art-filter: drop-shadow(0 .0625rem .1rem rgba(7, 25, 35, .2));
+  --icon-surface: #f7fbff;
+  --icon-border: #b7ccd8;
+  --icon-sun: #795008;
+  --icon-moon: #c5e7ff;
+  --icon-glow: rgba(255, 200, 40, .4);
+}
+
+:root[data-theme="dark"] {
+  --icon-line-filter: var(--icon-line-light);
+  --icon-art-filter: brightness(1.12) saturate(.9) drop-shadow(0 0 .125rem rgba(197, 231, 255, .35));
+  --icon-surface: #1b2c40;
+  --icon-border: #54738b;
+  --icon-glow: rgba(151, 211, 255, .4);
+}
+
+.op-line-icon,
+#sidebar .tab .item.overview::before {
+  filter: var(--icon-line-filter);
+  transition: filter .2s ease;
+}
+
+// The transparent navigation sits on photography in either theme.
+#nav:not(.show) .op-line-icon {
+  filter: var(--icon-line-light);
+}
+
+// Selected items keep a bright warm fill in both themes.
+.overview .menu .item.active > a > .op-line-icon,
+#sidebar .tab .item.overview.active::before,
+#sidebar .tab .item.overview:hover::before {
+  filter: var(--icon-line-day);
+}
+
+// Prevent the old blanket dark-mode opacity from dimming icon containers.
+#sidebar .overview .menu .item,
+#sidebar .tab .item,
+.social .item .social-icon {
+  opacity: 1;
+}
+
+.social .item .social-icon {
+  animation: none;
+  background-color: var(--icon-surface);
+  box-shadow: 0 0 0 .0625rem var(--icon-border);
+}
+
+.with-love .i-ship-wheel::before,
+.op-cursor-wait span {
+  filter: var(--icon-art-filter);
+}
+
+.post .meta .ic,
+.breadcrumb .ic:not(.op-line-icon),
+#search-hits .item span i,
+#footer .count .ic {
+  color: var(--icon-muted);
+}
+
+.operation,
+#search > .inner .icon,
+#search > .inner .close-btn {
+  color: var(--icon-muted);
+}
+
+#tool .item {
+  opacity: 1;
+}
+
+#tool.affix {
+  background: var(--grey-1);
+
+  .item {
+    color: var(--icon-muted);
+
+    &:hover {
+      color: var(--primary-color);
+    }
+  }
+}
+
+#nav .right .i-sun {
+  color: #ffe19b;
+}
+
+#nav.show .right .i-sun {
+  color: var(--icon-sun);
+}
+
+#nav .right .i-moon {
+  color: var(--icon-moon);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .op-line-icon,
+  #sidebar .tab .item.overview::before {
+    transition: none;
+  }
+}

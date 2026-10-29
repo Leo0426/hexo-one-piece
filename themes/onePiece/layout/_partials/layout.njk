@@ -10,23 +10,42 @@
   <title>{% block title %}{% endblock %}{{ alternate + " | " if alternate }}{{ title }}</title>
 </head>
 <body itemscope itemtype="http://schema.org/WebPage">
-  <div id="loading" aria-live="polite" aria-label="加载中">
-    <div class="loading__scene" role="status">
-      <div class="loading__figure" aria-hidden="true">
-        <img class="loading__image loading__image--first" src="{{ url_for(theme.statics + theme.images + '/luffy_hello_1.png') }}" alt="">
-        <img class="loading__image loading__image--second" src="{{ url_for(theme.statics + theme.images + '/luffy_hello_2.png') }}" alt="">
-      </div>
-      <div class="loading__shadow" aria-hidden="true"></div>
-      <p class="loading__text" aria-label="加载中">
-        <span class="loading__letter" aria-hidden="true">加</span>
-        <span class="loading__letter" aria-hidden="true">载</span>
-        <span class="loading__letter" aria-hidden="true">中</span>
-        <span class="loading__dots" aria-hidden="true">
-          <i></i>
-          <i></i>
-          <i></i>
+  <div id="loading" aria-label="加载中">
+    <div class="loading__center">
+      <div class="loading__brand-cluster">
+        <span class="loading__wordmark">
+          <span><span class="loading__word">Hey</span> <span class="loading__word">One</span> <span class="loading__word">Piece</span></span>
+          <span class="loading__wordmark-shine" aria-hidden="true">Hey One Piece</span>
         </span>
-      </p>
+        <button type="button" class="loading__luffy" aria-label="和路飞打个招呼">
+          <span class="loading__luffy-art" aria-hidden="true">
+            {% for pose in ['idle', 'look', 'wave'] %}
+            <img class="loading__luffy-pose loading__luffy-{{ pose }}{{ ' loading__image' if pose == 'idle' }}" src="{{ url_for(theme.statics + theme.images + '/loading/luffy-poses.png') }}" alt="" draggable="false" loading="eager">
+            {% endfor %}
+          </span>
+          <span class="loading__luffy-hint" aria-hidden="true">点点路飞</span>
+          <span class="loading__luffy-response" role="status" aria-live="polite"></span>
+        </button>
+      </div>
+      <div class="loading__scene">
+        <span class="loading__wordmark-line" aria-hidden="true"><i></i></span>
+        <p class="loading__status" role="status">正在加载<span aria-hidden="true">…</span></p>
+      </div>
+    </div>
+  </div>
+  <div id="theme-transition" hidden aria-hidden="true">
+    <div class="theme-transition__frame">
+      <span class="theme-transition__eyebrow">THE GRAND LINE</span>
+      <div class="theme-transition__horizon">
+        <span class="theme-transition__sun"></span>
+        <span class="theme-transition__moon"></span>
+        <span class="theme-transition__sea"></span>
+      </div>
+      <div class="theme-transition__caption">
+        <span class="theme-transition__night">夜航<span>NIGHTFALL</span></span>
+        <span class="theme-transition__day">晨航<span>DAYBREAK</span></span>
+      </div>
+      <span class="theme-transition__rule"></span>
     </div>
   </div>
   <div id="container">
@@ -52,11 +71,15 @@
       {%- if covers.length == 6 %}
         <ul>
           {%- for image in covers %}
+          {%- if loop.first %}
+          <li class="item"><img src="{{ image }}" alt="" loading="eager" fetchpriority="high"></li>
+          {%- else %}
           <li class="item" data-background-image="{{ image }}"></li>
+          {%- endif %}
           {%- endfor %}
         </ul>
       {%- else %}
-          <img src="{{ covers }}">
+          <img src="{{ covers }}" alt="" loading="eager" fetchpriority="high">
       {%- endif %}
       </div>
     </header>

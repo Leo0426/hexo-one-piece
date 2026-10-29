@@ -1,4 +1,12 @@
 const { test, expect } = require('@playwright/test');
+const { readFileSync } = require('node:fs');
+const { resolve } = require('node:path');
+const yaml = require('js-yaml');
+
+const themeConfig = yaml.load(readFileSync(resolve(__dirname, '../../themes/onePiece/_config.yml'), 'utf8'));
+const imageSocialLinks = Object.entries(themeConfig.social || {}).filter(([, value]) =>
+  String(value).split('||')[1]?.trim().startsWith('image:')
+);
 
 const homePath = '/';
 const mermaidPostPath = '/2026/04/09/2026-4/how-the-economic-machine-works/';
@@ -35,6 +43,13 @@ test.describe('homepage smoke', () => {
     await expect(page.locator('#imgs')).toBeVisible();
     await expect(page.locator('#sidebar .author')).toBeVisible();
     await expect(page.locator('#sidebar .menu .item')).toHaveCount(6);
+    for (const [name, value] of imageSocialLinks) {
+      const [href, icon, , title] = value.split('||').map(part => part.trim());
+      const link = page.locator(`#sidebar .social .item.${name}`);
+      await expect(link).toHaveAttribute('href', href);
+      await expect(link).toHaveAttribute('title', title || name);
+      await expect(link.locator('img.social-icon')).toHaveAttribute('src', icon.slice('image:'.length));
+    }
 
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.waitForTimeout(300);
@@ -49,6 +64,20 @@ test.describe('homepage smoke', () => {
   test('homepage keeps scroll height stable when sidebar is taller than the post list', async ({ page }) => {
     await page.goto(homePath, { waitUntil: 'networkidle' });
     await waitForSiteReady(page);
+
+    // Keep the height precondition independent of how many posts the site contains.
+    await page.locator('.segments.posts .item').evaluateAll(items => {
+      items.slice(1).forEach(item => item.remove());
+    });
+    await page.evaluate(async () => {
+      await document.fonts.ready;
+      window.dispatchEvent(new Event('resize'));
+    });
+    const heights = await page.evaluate(() => ({
+      posts: document.querySelector('#main').offsetHeight,
+      sidebar: document.querySelector('#sidebar > .inner').offsetHeight
+    }));
+    expect(heights.sidebar).toBeGreaterThan(heights.posts);
 
     const samples = [];
     for (const y of [0, 300, 500, 620, 900]) {
@@ -186,3 +215,67 @@ test.describe('homepage smoke', () => {
     await expect(page.locator('#nav .menu > .item.title')).toHaveCount(1);
   });
 });
+
+test('first hero image is discoverable before application JavaScript runs', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto(homePath, { waitUntil: 'domcontentloaded' });
+    const hero = page.locator('#imgs img').first();
+    await expect(hero).toHaveAttribute('src', /\S+/);
+    await expect(hero).toHaveAttribute('fetchpriority', 'high');
+    await expect(hero).toHaveAttribute('loading', 'eager');
+  } finally {
+    await context.close();
+  }
+});
+
+test('scroll bursts update progress once per frame and retain the final position', async ({ page }) => {
+  await page.goto(homePath, { waitUntil: 'networkidle' });
+  await waitForSiteReady(page);
+  const result = await page.evaluate(async () => {
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const progress = document.querySelector('.percent');
+    let updates = 0;
+    const observer = new MutationObserver(records => { updates += records.length; });
+    observer.observe(progress, { attributes: true, attributeFilter: ['style'] });
+    const content = document.querySelector('main > .inner');
+    const heightGetter = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight').get;
+    let layoutReads = 0;
+    Object.defineProperty(content, 'offsetHeight', {
+      configurable: true,
+      get() { layoutReads++; return heightGetter.call(this); }
+    });
+    window.scrollTo(0, 300);
+    for (let i = 0; i < 20; i++) window.dispatchEvent(new Event('scroll'));
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    observer.disconnect();
+    delete content.offsetHeight;
+    return { updates, layoutReads, stored: window.__ONEPIECE_APP__.state.scrollAction.y, actual: window.scrollY };
+  });
+  expect(result.updates).toBeGreaterThan(0);
+  expect(result.updates).toBeLessThanOrEqual(2);
+  expect(result.layoutReads).toBeLessThanOrEqual(2);
+  expect(result.stored).toBe(result.actual);
+  await test.info().attach('scroll-work', { body: JSON.stringify(result), contentType: 'application/json' });
+});
+
+for (const eventName of ['beforeunload', 'pjax:send']) {
+  test(`immediate ${eventName} saves the current position before the scroll frame runs`, async ({ page }) => {
+    await page.goto(homePath, { waitUntil: 'networkidle' });
+    await waitForSiteReady(page);
+    const result = await page.evaluate(async eventName => {
+      window.scrollTo(0, 100);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const url = window.location.href;
+      window.scrollTo(0, 300);
+      const position = window.scrollY;
+      // Navigation can occur in the same task as the last scroll event.
+      window.dispatchEvent(new Event('scroll'));
+      window.dispatchEvent(new Event(eventName));
+      return { position, saved: localStorage.getItem(url) };
+    }, eventName);
+    expect(result.position).toBe(300);
+    expect(result.saved).toBe('300');
+  });
+}

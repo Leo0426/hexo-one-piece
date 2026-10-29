@@ -3,13 +3,13 @@ const assert = require('node:assert/strict');
 
 const {
   buildStyleConfig,
-  buildThemeImageList,
+  buildBannerImageList,
   normalizeThemeConfig
 } = require('../../themes/onePiece/scripts/builders/theme_config');
 const { transformPostContent } = require('../../themes/onePiece/scripts/filters/post');
 const { getHostname, isExternalUrl } = require('../../themes/onePiece/scripts/utils/url');
 
-test('theme config builders merge style paths and image list deterministically', () => {
+test('theme config builders merge style paths and banner images deterministically', () => {
   const styleConfig = buildStyleConfig({
     baseDir: '/repo',
     existsSync(filePath) {
@@ -19,11 +19,11 @@ test('theme config builders merge style paths and image list deterministically',
       return baseDir + '/' + filePath;
     }
   });
-  const imageList = buildThemeImageList({
-    dataImages: ['a', 'b'],
-    fallbackPath: '/repo/themes/onePiece/_images.yml',
+  const bannerImages = buildBannerImageList({
+    dataBannerImages: ['a', 'b'],
+    fallbackPath: '/repo/themes/onePiece/_banner_images.yml',
     loadYaml() {
-      return ['fallback-a', 'fallback-b', 'fallback-c', 'fallback-d', 'fallback-e', 'fallback-f', 'fallback-g'];
+      throw new Error('fallback should not be loaded when data images exist');
     }
   });
   const themeConfig = normalizeThemeConfig({
@@ -39,17 +39,32 @@ test('theme config builders merge style paths and image list deterministically',
       return Object.assign({}, target, source);
     },
     styleConfig,
-    imageList
+    bannerImages
   });
 
   assert.deepEqual(styleConfig, {
     iconfont: '/repo/source/_data/iconfont.styl',
     colors: '/repo/source/_data/colors.styl'
   });
-  assert.deepEqual(imageList, ['fallback-a', 'fallback-b', 'fallback-c', 'fallback-d', 'fallback-e', 'fallback-f', 'fallback-g']);
+  assert.deepEqual(bannerImages, ['a', 'b']);
   assert.equal(themeConfig.darkmode, true);
   assert.deepEqual(themeConfig.style, styleConfig);
-  assert.deepEqual(themeConfig.image_list, imageList);
+  assert.deepEqual(themeConfig.banner_images, bannerImages);
+});
+
+test('banner image list falls back to the bundled yaml when data banner images are absent', () => {
+  const fallback = ['fallback-a', 'fallback-b'];
+  const build = dataBannerImages => buildBannerImageList({
+    dataBannerImages,
+    fallbackPath: '/repo/themes/onePiece/_banner_images.yml',
+    loadYaml(filePath) {
+      assert.equal(filePath, '/repo/themes/onePiece/_banner_images.yml');
+      return fallback;
+    }
+  });
+
+  assert.deepEqual(build(undefined), fallback);
+  assert.deepEqual(build([]), fallback);
 });
 
 test('post transform only rewrites external links and lazyloads images', () => {

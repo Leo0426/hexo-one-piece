@@ -21,5 +21,8 @@ else
 // Components
 @import "_common/components";
 
+// Shared icon appearance, independent of the site's palette override.
+@import "_icon-theme";
+
 if $custom = hexo-config('style.custom')
   @import $custom;

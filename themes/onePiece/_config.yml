@@ -14,6 +14,8 @@ open_graph:
 statics: /
 css: css
 js: js
+# 静态资源目录名（themes/onePiece/source/images/），供 favicon、头像、
+# 图标等使用。与 banner 配图池无关，后者见 banner_image_server。
 images: images
 
 # themes/onePiece/source/images/***
@@ -32,10 +34,10 @@ darkmode: false
 # if `false`, automatic positioning will be turned off
 auto_scroll: true
 
-# Whether to show the loading cat
+# Opening loading scene with a brief minimum display
 loader:
   start: true # When entering the page
-  switch: true # When switching to another page
+  duration: 800 # Minimum display in milliseconds; artwork never extends it
 
 # click with Firework
 fireworks:
@@ -100,7 +102,8 @@ menu:
 #  links: /links/
 
 # Social Links
-# Usage: `Key: permalink || icon || color`
+# Usage: `Key: permalink || icon || color || title`
+# Use `image:/path/to/icon.png` instead of an icon name to render a custom image icon.
 # Key is the link label showing to end users.
 # Value before `||` delimiter is the target permalink,
 # secend value is the name of Font icon.
@@ -221,8 +224,12 @@ audio:
   #   list:
   #    - https://music.163.com/#/playlist?id=2031842656
 
-# random image api
-image_server: # "https://acg.xydwz.cn/api/api.php"
+# Banner 配图池的三条来源，优先级从高到低：
+#   1. banner_image_server —— 随机图 API，设置后完全接管，忽略下面两项
+#   2. source/_data/banner_images.yml —— 站点作者维护的图片 URL 列表
+#   3. themes/onePiece/_banner_images.yml —— 主题内置兜底
+# 注意：与 images(第 17 行) 无关，那是静态资源目录名。
+banner_image_server: # "https://acg.xydwz.cn/api/api.php"
 
 # Algolia Search
 # For more information: https://www.algolia.com

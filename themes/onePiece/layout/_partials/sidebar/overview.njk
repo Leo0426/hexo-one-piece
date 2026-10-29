@@ -34,12 +34,40 @@
   {%- endif %}
 </nav>
 
+{% macro social_item(name, link) %}
+  {%- set sidebarParts = link.split('||') %}
+  {%- set sidebarURL = sidebarParts[0] | trim %}
+  {%- set sidebarIconName = sidebarParts[1] | trim %}
+  {%- if sidebarIconName.startsWith('image:') %}
+    {%- set sidebarIcon = '<img class="social-icon" src="' + url_for(sidebarIconName.slice(6)) + '" alt="">' %}
+  {%- else %}
+    {%- set sidebarIcon = '<i class="ic i-' + sidebarIconName + '"></i>' %}
+  {%- endif %}
+  {%- set sidebarTitle = sidebarURL %}
+  {%- if sidebarParts.length > 3 %}
+    {%- set sidebarTitle = sidebarParts[3] | trim or sidebarURL %}
+  {%- endif %}
+  {{ _url(sidebarURL, sidebarIcon, {title: sidebarTitle, class: 'item ' + name}) }}
+{% endmacro %}
+
 <div class="social">
-  {%- for name, link in theme.social %}
-    {%- set sidebarURL = link.split('||')[0] | trim %}
-    {%- set sidebarIcon = '<i class="ic i-' + link.split('||')[1] | trim + '"></i>' %}
-      {{ _url(sidebarURL, sidebarIcon, {title: sidebarURL, class: 'item ' + name}) }}
-  {%- endfor %}
+  <div class="social__row">
+    {%- for name, link in theme.social %}
+      {%- set sidebarIconName = link.split('||')[1] | trim %}
+      {%- if not sidebarIconName.startsWith('image:') %}
+        {{ social_item(name, link) }}
+      {%- endif %}
+    {%- endfor %}
+  </div>
+  <span class="social__divider" aria-hidden="true"></span>
+  <div class="social__row social__row--special">
+    {%- for name, link in theme.social %}
+      {%- set sidebarIconName = link.split('||')[1] | trim %}
+      {%- if sidebarIconName.startsWith('image:') %}
+        {{ social_item(name, link) }}
+      {%- endif %}
+    {%- endfor %}
+  </div>
 </div>
 
 <ul class="menu">

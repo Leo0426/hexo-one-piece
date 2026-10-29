@@ -23,18 +23,29 @@
 
 ```text
 hexo-one-piece/
+├── CONTEXT.md               # 领域词汇与模块边界（改代码前先读这个）
+├── docs/adr/                # 架构决策记录
 ├── _config.yml              # Hexo 主配置文件
 ├── package.json             # 项目依赖和脚本
 ├── scaffolds/               # 文章模板
 ├── source/                  # 源文件目录
 │   ├── _drafts/            # 草稿文章
+│   ├── _data/              # 站点数据（banner 配图池、样式变量、多语言）
 │   └── _posts/             # 发布文章
 ├── themes/                  # 主题目录
 │   └── onePiece/           # One Piece 主题
+├── tests/                   # unit（主题脚本）、support（测试脚手架）、smoke（Playwright）
 ├── public/                  # 生成的静态文件（构建后）
 ├── Dockerfile               # Docker 构建配置
 ├── nginx.conf               # Nginx 服务器配置
 ```
+
+> 默认配图使用仓库内的本地图片；也可配置外部图床。修改模板的 referrer 策略前，请先读
+> [ADR-0001](docs/adr/0001-self-hosted-cos-with-referer-whitelist.md)。
+>
+> 主题脚本（`generaters/`、`helpers/`）的单测靠 `tests/support/theme_script.js`
+> 复刻 Hexo 的脚本加载契约，写这类测试前先读
+> [ADR-0002](docs/adr/0002-test-theme-scripts-through-hexo-loader-contract.md)。
 
 
 ## 🚀 快速开始
@@ -89,8 +100,9 @@ yarn new          # 创建新文章
 yarn clean        # 清理缓存和生成的文件
 yarn lint         # 检查主题脚本
 yarn run check    # 执行 lint + build
-yarn run test:smoke # 执行首页浏览器烟测
-yarn run check:full # 执行 lint + build + smoke
+yarn run test:smoke # 构建后执行浏览器烟测
+yarn run test:smoke:built # 对已有 public 产物执行浏览器烟测
+yarn run check:full # 执行 lint + build + unit + smoke，仅构建一次
 ```
 
 ## 🐳 Docker 部署

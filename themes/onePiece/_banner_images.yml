@@ -1,0 +1,12 @@
+# 主题内置的 banner 配图兜底池。
+# 站点可通过 source/_data/banner_images.yml 或 banner_image_server 覆盖。
+- /images/onepiece/slide-01.jpg
+- /images/onepiece/slide-02.jpg
+- /images/onepiece/slide-03.jpg
+- /images/onepiece/slide-04.jpg
+- /images/onepiece/slide-05.jpg
+- /images/onepiece/slide-06.jpg
+- /images/onepiece/slide-07.jpg
+- /images/onepiece/slide-08.jpg
+- /images/onepiece/slide-09.jpg
+- /images/onepiece/slide-10.jpg

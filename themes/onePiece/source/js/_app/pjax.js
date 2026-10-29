@@ -9,7 +9,6 @@ const domInit = function() {
     siteNav.child('.menu').appendChild(el.cloneNode(true));
   })
 
-  loadCat.addEventListener('click', shell.Loader.vanish);
   menuToggle.addEventListener('click', sidebarModule.sideBarToggleHandle);
   $('.dimmer').addEventListener('click', sidebarModule.sideBarToggleHandle);
 
@@ -57,7 +56,7 @@ const pjaxReload = function () {
   }
 
   $('#main').innerHTML = ''
-  $('#main').appendChild(loadCat.lastChild.cloneNode(true));
+  $('#main').appendChild(loadCat.querySelector('.loading__scene').cloneNode(true));
   pageScroll(0);
 }
 

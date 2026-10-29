@@ -17,15 +17,17 @@ function buildStyleConfig(options) {
   }, {});
 }
 
-function buildThemeImageList(options) {
+// 站点作者的 source/_data/banner_images.yml 优先；缺失或为空时回落到
+// 主题内置的 themes/onePiece/_banner_images.yml。
+function buildBannerImageList(options) {
   const {
-    dataImages,
+    dataBannerImages,
     fallbackPath,
     loadYaml
   } = options;
 
-  if (Array.isArray(dataImages) && dataImages.length > 6) {
-    return dataImages;
+  if (Array.isArray(dataBannerImages) && dataBannerImages.length > 0) {
+    return dataBannerImages;
   }
 
   return loadYaml(fallbackPath);
@@ -37,7 +39,7 @@ function normalizeThemeConfig(options) {
     themeConfigOverride,
     merge,
     styleConfig,
-    imageList
+    bannerImages
   } = options;
 
   const mergedThemeConfig = themeConfigOverride
@@ -46,12 +48,12 @@ function normalizeThemeConfig(options) {
 
   return merge(mergedThemeConfig, {
     style: styleConfig,
-    image_list: imageList
+    banner_images: bannerImages
   });
 }
 
 module.exports = {
   buildStyleConfig,
-  buildThemeImageList,
+  buildBannerImageList,
   normalizeThemeConfig
 };

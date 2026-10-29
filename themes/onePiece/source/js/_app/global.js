@@ -12,6 +12,9 @@ const siteNav = $('#nav');
 const siteHeader = $('#header');
 const menuToggle = siteNav.child('.toggle');
 const quickBtn = $('#quick');
+const scrollProgress = quickBtn.child('.percent');
+var scrollFrame = null;
+var lastScrollPercent = null;
 const sideBar = $('#sidebar');
 const siteBrand = $('#brand');
 var toolBtn = $('#tool'), toolPlayer, backToTop, goToComment, showContents;
@@ -70,29 +73,138 @@ const rememberSidebarNaturalHeight = function () {
   return sidebarNaturalHeight;
 }
 
+const prefersReducedMotion = function() {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+};
+
+// The character belongs to the persistent loading shell, not PJAX page content.
+const loadingCharacter = loadCat.querySelector('.loading__luffy');
+const loadingPortrait = loadCat.querySelector('.loading__image');
+var greetingTimer = null;
+var greetingAnimation = null;
+const resetLoadingGreeting = function() {
+  clearTimeout(greetingTimer);
+  greetingTimer = null;
+  if (greetingAnimation) greetingAnimation.cancel();
+  greetingAnimation = null;
+  loadingCharacter.classList.remove('is-waving');
+  loadingCharacter.querySelector('.loading__luffy-response').textContent = '';
+};
+
 const Loader = {
+  animation: null,
   timer: null,
-  lock: false,
-  show: function() {
+  shownAt: performance.now(),
+  minimumDuration: Number.isFinite(CONFIG.loader.duration) ? Math.max(0, CONFIG.loader.duration) : 800,
+  ready: false,
+  released: false,
+  hide: function() {
+    if (this.ready) return;
+    this.ready = true;
+    // Give the wordmark a brief entrance; artwork and greetings never extend it.
+    var remaining = CONFIG.loader.start && !prefersReducedMotion()
+      ? Math.max(0, this.shownAt + this.minimumDuration - performance.now()) : 0;
+    if (remaining > 0) {
+      this.timer = setTimeout(function() { Loader.finish(); }, remaining);
+    } else {
+      this.finish();
+    }
+  },
+  finish: function() {
+    if (!this.ready || this.released) return;
+    this.released = true;
     clearTimeout(this.timer);
-    document.body.removeClass('loaded');
-    loadCat.attr('style', 'display:flex');
-    Loader.lock = false;
-  },
-  hide: function(sec) {
-    if(!CONFIG.loader.start)
-      sec = -1
-    this.timer = setTimeout(this.vanish, sec||3000);
-  },
-  vanish: function() {
-    if(Loader.lock)
-      return;
-    if(CONFIG.loader.start)
-      transition(loadCat, 0)
+    this.timer = null;
+    resetLoadingGreeting();
+    if (loadCat.contains(document.activeElement)) document.activeElement.blur();
+    loadCat.inert = true;
+    $('#container').inert = false;
     document.body.addClass('loaded');
-    Loader.lock = true;
+    loadCat.setAttribute('aria-hidden', 'true');
+    if (prefersReducedMotion() || !loadCat.animate || getComputedStyle(loadCat).display === 'none') {
+      loadCat.style.display = 'none';
+      return;
+    }
+    Loader.animation = loadCat.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 350,
+      easing: 'cubic-bezier(.2, .65, .3, 1)',
+      fill: 'forwards'
+    });
+    Loader.animation.onfinish = function() {
+      loadCat.style.display = 'none';
+      Loader.animation.cancel();
+      Loader.animation = null;
+    };
   }
-}
+};
+
+loadingPortrait.addEventListener('error', function() {
+  loadingCharacter.hidden = true;
+});
+
+if (loadingPortrait.complete && !loadingPortrait.naturalWidth) loadingCharacter.hidden = true;
+$('#container').inert = !!CONFIG.loader.start;
+loadingCharacter.addEventListener('click', function() {
+  if (Loader.released) return;
+  resetLoadingGreeting();
+  loadingCharacter.classList.add('is-waving');
+  loadingCharacter.querySelector('.loading__luffy-response').textContent = '一起出发！';
+  var art = loadingCharacter.querySelector('.loading__luffy-art');
+  if (!prefersReducedMotion() && art.animate) {
+    greetingAnimation = art.animate([
+      { transform: 'translateY(0) rotate(0deg)' },
+      { transform: 'translateY(-3px) rotate(-4deg)', offset: .22 },
+      { transform: 'translateY(-2px) rotate(3deg)', offset: .43 },
+      { transform: 'translateY(-2px) rotate(-2deg)', offset: .65 },
+      { transform: 'translateY(0) rotate(0deg)' }
+    ], { duration: 1100, easing: 'ease-in-out' });
+  }
+  greetingTimer = setTimeout(resetLoadingGreeting, 1600);
+});
+
+var themeTransitionAnimation = null;
+var themeTransitionTimer = null;
+var themeTransitionTarget = null;
+
+const finishThemeTransition = function() {
+  clearTimeout(themeTransitionTimer);
+  if (themeTransitionTarget) changeTheme(themeTransitionTarget);
+  themeTransitionTarget = null;
+  if (themeTransitionAnimation) {
+    themeTransitionAnimation.cancel();
+    themeTransitionAnimation = null;
+  }
+  $('#theme-transition').hidden = true;
+};
+
+const toggleTheme = function() {
+  var current = themeTransitionTarget || (HTML.attr('data-theme') === 'dark' ? 'dark' : 'light');
+  var target = current === 'dark' ? 'light' : 'dark';
+  finishThemeTransition();
+  store.set('theme', target);
+  var scene = $('#theme-transition');
+  if (prefersReducedMotion() || !scene.animate) {
+    changeTheme(target);
+    return;
+  }
+
+  themeTransitionTarget = target;
+  scene.className = 'to-' + target;
+  scene.hidden = false;
+  // Restart the celestial motion when a second choice interrupts the scene.
+  scene.getAnimations({ subtree: true }).forEach(function(animation) {
+    animation.cancel();
+    animation.play();
+  });
+  themeTransitionAnimation = scene.animate([
+    { opacity: 0, offset: 0 },
+    { opacity: 1, offset: .23 },
+    { opacity: 1, offset: .62 },
+    { opacity: 0, offset: 1 }
+  ], { duration: 1040, easing: 'linear', fill: 'forwards' });
+  themeTransitionTimer = setTimeout(function() { changeTheme(target); }, 250);
+  themeTransitionAnimation.onfinish = finishThemeTransition;
+};
 
 const changeTheme = function(type) {
   var btn = $('.theme .ic')
@@ -151,72 +263,40 @@ const themeColorListener = function () {
     }
   }
 
-  $('.theme').addEventListener('click', function(event) {
-    var btn = event.currentTarget.child('.ic')
-    var shipWheel = statics + 'images/op-icons/ship-wheel.png';
-    var jollyRoger = statics + 'images/op-icons/jolly-roger.png';
-
-    var stars = '';
-    for(var i = 0; i < 76; i++) {
-      var sz = (Math.random() * 2.8 + 1).toFixed(1);
-      var sl = (Math.random() * 95).toFixed(1);
-      var st = (Math.random() * 82).toFixed(1);
-      stars += '<span class="theme-voyage__star" style="width:' + sz + 'px;height:' + sz + 'px;left:' + sl + '%;top:' + st + '%"></span>';
+  $('.theme').addEventListener('click', toggleTheme);
+  var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var handleMotionChange = function(event) {
+    if (event.matches) {
+      finishThemeTransition();
+      resetLoadingGreeting();
+      if (Loader.ready) Loader.finish();
+      if (Loader.animation) {
+        Loader.animation.cancel();
+        Loader.animation = null;
+        loadCat.style.display = 'none';
+      }
     }
+  };
+  if (motionQuery.addEventListener) {
+    motionQuery.addEventListener('change', handleMotionChange);
+  } else if (motionQuery.addListener) {
+    motionQuery.addListener(handleMotionChange);
+  }
 
-    var clouds = '<div class="theme-voyage__clouds"><span class="theme-voyage__cloud theme-voyage__cloud--1"></span><span class="theme-voyage__cloud theme-voyage__cloud--2"></span><span class="theme-voyage__cloud theme-voyage__cloud--3"></span><span class="theme-voyage__cloud theme-voyage__cloud--4"></span><span class="theme-voyage__cloud theme-voyage__cloud--5"></span><span class="theme-voyage__cloud theme-voyage__cloud--6"></span><span class="theme-voyage__cloud theme-voyage__cloud--7"></span><span class="theme-voyage__cloud theme-voyage__cloud--8"></span><span class="theme-voyage__cloud theme-voyage__cloud--9"></span><span class="theme-voyage__cloud theme-voyage__cloud--10"></span></div>';
-
-    var neko = BODY.createChild('div', {
-      id: 'neko',
-      innerHTML: '<div class="theme-voyage" aria-hidden="true"><div class="theme-voyage__sky"><span class="theme-voyage__sun"></span><span class="theme-voyage__moon"></span></div>' + clouds + '<div class="theme-voyage__stars">' + stars + '</div><div class="theme-voyage__mark"><img class="theme-voyage__wheel" src="' + shipWheel + '" alt="" draggable="false"><img class="theme-voyage__jolly" src="' + jollyRoger + '" alt="" draggable="false"></div><div class="theme-voyage__caption"><span class="caption--light">出航！驶向冒险的大海！</span><span class="caption--dark">乘风破浪，进入新世界！</span></div><div class="theme-voyage__wave theme-voyage__wave--back"></div><div class="theme-voyage__wave theme-voyage__wave--mid"></div><div class="theme-voyage__wave theme-voyage__wave--front"></div></div>'
-    });
-
-    var hideNeko = function() {
-        transition(neko, {
-          delay: 2500,
-          opacity: 0
-        }, function() {
-          BODY.removeChild(neko)
-        });
-    }
-
-    if(btn.hasClass('i-sun')) {
-      var c = function() {
-          neko.addClass('dark');
-          changeTheme('dark');
-          store.set('theme', 'dark');
-          hideNeko();
-        }
-    } else {
-      neko.addClass('dark');
-      var c = function() {
-          neko.removeClass('dark');
-          changeTheme();
-          store.set('theme', 'light');
-          hideNeko();
-        }
-    }
-    transition(neko, 1, function() {
-      setTimeout(c, 210)
-    })
-  });
 }
 
 const visibilityListener = function () {
   document.addEventListener('visibilitychange', function() {
     switch(document.visibilityState) {
       case 'hidden':
+        finishThemeTransition();
         $('[rel="icon"]').attr('href', statics + CONFIG.favicon.hidden);
         document.title = LOCAL.favicon.hide;
-        if(CONFIG.loader.switch)
-          Loader.show()
         clearTimeout(titleTime);
       break;
       case 'visible':
         $('[rel="icon"]').attr('href', statics + CONFIG.favicon.normal);
         document.title = LOCAL.favicon.show;
-        if(CONFIG.loader.switch)
-          Loader.hide(1000)
         titleTime = setTimeout(function () {
           document.title = originTitle;
         }, 2000);
@@ -356,7 +436,7 @@ const resizeHandle = function (event) {
   syncSidebarHeight();
 }
 
-const scrollHandle = function (event) {
+const updateScrollState = function () {
   var winHeight = window.innerHeight;
   var docHeight = getDocHeight();
   var contentVisibilityHeight = docHeight > winHeight ? docHeight - winHeight : document.body.scrollHeight - winHeight;
@@ -404,15 +484,31 @@ const scrollHandle = function (event) {
   scrollAction.y = window.pageYOffset;
   APP.state.diffY = diffY;
 
-  var scrollPercent = Math.round(Math.min(100 * window.pageYOffset / contentVisibilityHeight, 100)) + '%';
-  backToTop.child('span').innerText = scrollPercent;
-  $('.percent').width(scrollPercent);
+  var scrollPercent = Math.round(contentVisibilityHeight > 0
+    ? Math.min(100 * window.pageYOffset / contentVisibilityHeight, 100)
+    : 0) + '%';
+  if (scrollPercent !== lastScrollPercent) {
+    backToTop.child('span').textContent = scrollPercent;
+    scrollProgress.style.width = scrollPercent;
+    lastScrollPercent = scrollPercent;
+  }
   syncGlobalState();
+}
+
+const scrollHandle = function () {
+  if (scrollFrame !== null)
+    return;
+
+  scrollFrame = window.requestAnimationFrame(function () {
+    scrollFrame = null;
+    updateScrollState();
+  });
 }
 
 const pagePosition = function() {
   if(CONFIG.auto_scroll)
-    store.set(LOCAL_URL, scrollAction.y)
+    // Navigation may happen before the pending scroll frame updates scrollAction.
+    store.set(LOCAL_URL, window.pageYOffset)
   syncGlobalState();
 }
 

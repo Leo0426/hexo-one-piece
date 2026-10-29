@@ -1,4 +1,5 @@
 var canvasEl = document.createElement('canvas');
+canvasEl.className = 'op-fireworks';
 canvasEl.style.cssText = 'position:fixed;top:0;left:0;pointer-events:none;z-index:9999999';
 document.body.appendChild(canvasEl);
 
@@ -16,7 +17,7 @@ var trailEnabled = canUseMouseEffects && !reduceMotion;
 var lastTrailAt = 0;
 var activeTrailAnimations = 0;
 var maxTrailAnimations = 18;
-var quietTargetSelector = "input, textarea, select, option, [contenteditable='true'], [disabled], .disabled, .disabled-item";
+var quietTargetSelector = "input, textarea, select, option, [contenteditable='true'], [disabled], .disabled, .disabled-item, .theme, #loading";
 var actionTargetSelector = "a, button, summary, label, [role='button'], [onclick], .clickable, .search, .theme, .toggle, .close-btn, .copy-btn, .breakline-btn, .fullscreen-btn, .show-btn, .page-number, .menu .item, #quick .item, #tool .item, .tabs .nav li, .quiz > p, .quiz > ul.options li";
 var waitCursor = null;
 if(!colors.length)

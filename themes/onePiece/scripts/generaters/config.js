@@ -6,7 +6,7 @@ const path = require('path');
 const yaml = require('js-yaml');
 const {
   buildStyleConfig,
-  buildThemeImageList,
+  buildBannerImageList,
   normalizeThemeConfig
 } = require('../builders/theme_config');
 
@@ -17,9 +17,9 @@ hexo.extend.filter.register('before_generate', () => {
     existsSync: fs.existsSync,
     resolvePath: path.resolve
   });
-  const imageList = buildThemeImageList({
-    dataImages: data.images,
-    fallbackPath: path.join(__dirname, '../../_images.yml'),
+  const bannerImages = buildBannerImageList({
+    dataBannerImages: data.banner_images,
+    fallbackPath: path.join(__dirname, '../../_banner_images.yml'),
     loadYaml: filePath => yaml.load(fs.readFileSync(filePath))
   });
 
@@ -28,7 +28,7 @@ hexo.extend.filter.register('before_generate', () => {
     themeConfigOverride: hexo.config.theme_config,
     merge,
     styleConfig,
-    imageList
+    bannerImages
   });
 
   if (data.languages) {

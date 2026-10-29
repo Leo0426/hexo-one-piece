@@ -42,8 +42,14 @@ hexo.extend.helper.register('_vendor_js', () => {
 
   if (!config) return '';
 
-  //Get a font list from config
-  let vendorJs = ['pace', 'pjax', 'fetch', 'anime', 'algolia', 'instantsearch', 'lazyload', 'quicklink'].map(item => {
+  const algolia = hexo.config.algolia;
+  const hasHostedSearch = algolia && algolia.appId && algolia.apiKey && algolia.indexName;
+  const vendorNames = ['pace', 'pjax', 'fetch', 'anime', 'lazyload', 'quicklink'];
+  if (hasHostedSearch) {
+    vendorNames.push('algolia', 'instantsearch');
+  }
+
+  let vendorJs = vendorNames.map(item => {
     if (config[item]) {
       return config[item];
     }

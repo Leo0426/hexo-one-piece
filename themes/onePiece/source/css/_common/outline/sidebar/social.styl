@@ -1,8 +1,47 @@
 .social {
   margin-top: .9375rem;
   text-align: center;
+
+  .social__row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .75rem;
+  }
+
+  .social__row--special {
+    margin-top: .55rem;
+  }
+
+  .social__divider {
+    display: block;
+    position: relative;
+    width: 5rem;
+    height: .125rem;
+    margin: .55rem auto 0;
+    overflow: hidden;
+    border-radius: 5rem;
+    background: linear-gradient(90deg, transparent 0%, var(--color-red-a3) 20%, var(--color-red) 50%, var(--color-red-a3) 80%, transparent 100%);
+    transform-origin: center;
+    animation: social-divider-stretch 1600ms ease-in-out infinite alternate;
+
+    &::after {
+      position: absolute;
+      content: "";
+      top: 0;
+      bottom: 0;
+      width: 35%;
+      left: -40%;
+      background: linear-gradient(90deg, transparent 0%, var(--grey-0) 50%, transparent 100%);
+      opacity: .7;
+      animation: social-divider-shine 1800ms ease-in-out infinite;
+    }
+  }
+
   .item {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 1.875rem;
     height: 1.875rem;
     line-height: 1.875rem;
@@ -13,8 +52,17 @@
 
     i {
       font-size: 1.4em;
-      vertical-align: middle;
+      line-height: 1;
       transform: scale(.8);
+    }
+
+    .social-icon {
+      display: block;
+      width: 1.55rem;
+      height: 1.55rem;
+      object-fit: cover;
+      border-radius: 36%;
+      transform: scale(.86);
     }
 
 
@@ -29,7 +77,8 @@
     }
 
     &::before,
-    i {
+    i,
+    .social-icon {
       the-transition(.35s, cubic-bezier(.31, -.105, .43, 1.59));
     }
 
@@ -42,17 +91,28 @@
     $social = hexo-config('social');
 
     for type in $social {
-      for i in split(" || ", slice(type, 1)) {
-          color = slice(i, 1, -1)
-      }
+      parts = split(" || ", slice(type, 1))
+      color = convert(slice(parts[2], 1, -1))
 
       &.{slice(type, 0, 1)} {
+        --social-ink: mix(color, #102b3a, 70%);
+
+        [data-theme="dark"] & {
+          --social-ink: mix(color, #edf6fb, 35%);
+        }
 
         &::before {
-          background-color: unquote(color);
+          background-color: color;
         }
         i {
-          color: unquote(color);
+          color: var(--social-ink);
+        }
+
+        // Choose the foreground against the brand fill, not --grey-0,
+        // which becomes a dark surface when the site switches to night.
+        &:focus i,
+        &:hover i {
+          color: luminosity(color) > .179 ? #071923 : #fff;
         }
 
       }
@@ -61,9 +121,40 @@
 
     &:focus i,
     &:hover i {
-      color: var(--grey-0);
       transform: scale(1);
     }
 
+    &:focus .social-icon,
+    &:hover .social-icon {
+      transform: scale(1);
+    }
+
+  }
+
+  .social__row--special .item {
+    width: 2rem;
+    height: 2rem;
+  }
+}
+
+@keyframes social-divider-stretch {
+  from {
+    transform: scaleX(.55);
+    opacity: .65;
+  }
+
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes social-divider-shine {
+  from {
+    left: -40%;
+  }
+
+  to {
+    left: 105%;
   }
 }
