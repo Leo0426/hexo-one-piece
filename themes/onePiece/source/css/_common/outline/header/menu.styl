@@ -4,6 +4,21 @@
   padding: .625rem 0;
   margin: 0;
   width: 100%;
+  min-width: 0;
+
+  +tablet() {
+    > .item.title {
+      display: none;
+    }
+  }
+
+  +mobile() {
+    .menu__site-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
 
   .item {
     display: inline-block;
@@ -13,6 +28,9 @@
     letter-spacing: .0625rem;
     text-align: center;
 
+    @media (min-width: 768px) and (max-width: 1199px) {
+      padding: 0 .3rem;
+    }
 
     +mobile() {
       display: none;

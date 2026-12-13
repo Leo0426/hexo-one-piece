@@ -124,6 +124,7 @@ const siteInit = function () {
   domInit()
 
   pjax = new Pjax({
+            elements: $('[data-service-portal]') ? 'a[data-pjax]' : 'a[href]:not([data-full-navigation]), form[action]',
             selectors: [
               'head title',
               '.languages',

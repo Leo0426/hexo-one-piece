@@ -27,6 +27,17 @@
       }
     },
     {
+      "files": ["themes/onePiece/source/js/service-portal/*.js"],
+      "env": {
+        "browser": true,
+        "es2021": true
+      },
+      "parserOptions": {
+        "ecmaVersion": "latest",
+        "sourceType": "module"
+      }
+    },
+    {
       "files": ["themes/onePiece/scripts/**/*.js"],
       "env": {
         "node": true,

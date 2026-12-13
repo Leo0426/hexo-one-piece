@@ -10,6 +10,8 @@
     {%- set menuIcon = '<i class="ic op-line-icon menu__home-icon" aria-hidden="true"></i>' %}
   {%- elif iconName == 'archive' %}
     {%- set menuIcon = '<i class="ic op-line-icon menu__archives-icon" aria-hidden="true"></i>' %}
+  {%- elif iconName == 'lighthouse' %}
+    {%- set menuIcon = '<i class="ic op-line-icon menu__service-portal-icon" aria-hidden="true"></i>' %}
   {%- elif iconName == 'th' %}
     {%- set menuIcon = '<i class="ic op-line-icon menu__categories-icon" aria-hidden="true"></i>' %}
   {%- elif iconName == 'tags' %}
@@ -32,7 +34,11 @@
     <ul class="submenu">
   {%- else %}
   <li class="item">
-    {{ _url(itemURL, menuIcon + menuText, {rel: 'section'}) }}
+    {%- if name == 'service_portal' %}
+      {{ _url(itemURL, menuIcon + menuText, {rel: 'section', 'data-full-navigation': 'true'}) }}
+    {%- else %}
+      {{ _url(itemURL, menuIcon + menuText, {rel: 'section'}) }}
+    {%- endif %}
   </li>
   {%- endif %}
 {% endmacro %}
@@ -51,3 +57,6 @@
     {{ item(name, value) }}
   {%- endif %}
 {%- endfor %}
+{%- if site.data.service_portal %}
+  {{ item('service_portal', '/services/ || lighthouse') }}
+{%- endif %}

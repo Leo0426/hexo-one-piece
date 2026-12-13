@@ -19,7 +19,7 @@
     "prototype:loading": "hexo generate && node tools/preview-loading.cjs",
     "dev": "hexo server --debug",
     "build": "hexo clean && hexo generate && postcss \"public/css/*.css\" --replace",
-    "lint": "eslint \"themes/onePiece/source/js/_app/*.js\" \"themes/onePiece/scripts/**/*.js\"",
+    "lint": "eslint \"themes/onePiece/source/js/_app/*.js\" \"themes/onePiece/source/js/service-portal/*.js\" \"themes/onePiece/scripts/**/*.js\"",
     "check": "yarn lint && yarn build",
     "test:unit": "node --test tests/unit/*.test.js",
     "test:smoke": "yarn run build && yarn run test:smoke:built",
@@ -46,7 +46,8 @@
     "hexo-renderer-multi-markdown-it": "file:packages/hexo-renderer-multi-markdown-it",
     "hexo-renderer-stylus": "^3.0.1",
     "hexo-server": "^3.0.0",
-    "hexo-symbols-count-time": "file:packages/hexo-symbols-count-time"
+    "hexo-symbols-count-time": "file:packages/hexo-symbols-count-time",
+    "keycloak-js": "26.2.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.59.1",

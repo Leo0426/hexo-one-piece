@@ -1,0 +1,55 @@
+{% extends '_partials/layout.njk' %}
+{% set portal = site.data.service_portal %}
+
+{% block title %}{{ __('menu.service_portal') }} | {% endblock %}
+
+{% block page_head %}
+  {{ _css('service-portal.css') }}
+  <noscript>
+    <style>
+      #loading { display: none; }
+      body { overflow: auto; }
+      body:not(.loaded), body:not(.loaded) * { cursor: auto !important; }
+    </style>
+  </noscript>
+{% endblock %}
+
+{% block header %}
+  <h1 itemprop="name headline">{{ __('menu.service_portal') }}</h1>
+{% endblock %}
+
+{% block content %}
+  <section class="portal wrap" data-service-portal
+    data-server="{{ portal.server | escape }}" data-realm="{{ portal.realm | escape }}"
+    data-client-id="{{ portal.client_id | escape }}" data-return-path="{{ url_for('/services/') }}">
+    <div class="portal__gate">
+      <img class="portal__emblem" src="{{ url_for(theme.statics + theme.images + '/op-icons/lighthouse.svg') }}" width="64" height="64" alt="">
+      <div class="portal__intro">
+        <h2 data-portal-title>全部服务</h2>
+        <p data-portal-status role="status">可直接打开服务，部分服务需要登录或授权。</p>
+        <noscript><p>请启用 JavaScript 后使用统一登录。</p></noscript>
+      </div>
+      <button class="portal__action" data-portal-login type="button" hidden>统一登录 <span aria-hidden="true">→</span></button>
+      <button class="portal__action portal__action--quiet" data-portal-logout type="button" hidden>退出统一登录</button>
+    </div>
+
+    <ul class="portal__panels" data-portal-list>
+      {%- for service in portal.services %}
+        <li class="portal__panel">
+          <a class="portal__card" href="{{ service.url | escape }}" target="_blank" rel="noopener noreferrer">
+            <span class="portal__art portal__art--{{ service.panel | escape }}" aria-hidden="true"></span>
+            <span class="portal__details">
+              <span class="portal__name">{{ service.name | escape }}</span>
+              <span class="portal__description">{{ service.description | escape }}</span>
+              <span class="portal__enter">打开服务 <i class="ic i-external-link-alt" aria-hidden="true"></i></span>
+            </span>
+          </a>
+        </li>
+      {%- endfor %}
+    </ul>
+  </section>
+{% endblock %}
+
+{% block page_scripts %}
+  <script type="module" src="{{ url_for('/js/service-portal/portal.js') }}?v={{ theme_env('version') }}"></script>
+{% endblock %}
