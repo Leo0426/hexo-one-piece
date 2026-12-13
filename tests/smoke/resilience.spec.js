@@ -47,3 +47,21 @@ test('the portal navigation follows the site data', async ({page}) => {
     await expect(page.locator('[data-portal-list] a').first()).toHaveAttribute('href', services[0].url);
   }
 });
+
+test.describe('static header after scrolling', () => {
+  test.use({javaScriptEnabled: false, viewport: {width: 390, height: 844}});
+  test('the header does not cover content in the upper half of the viewport', async ({page}) => {
+    const portal = pages.includes('/services/');
+    await page.goto(portal ? '/services/' : '/');
+    const link = page.locator(portal ? '[data-portal-list] a' : '.segments.posts .item .btn').last();
+    await link.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      window.scrollBy({top: rect.top + rect.height / 2 - innerHeight / 4, behavior: 'instant'});
+    });
+    await expect.poll(() => link.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      return el.contains(hit) ? 'link' : hit?.closest('header')?.id || hit?.tagName;
+    }), {timeout: 2000}).toBe('link');
+  });
+});

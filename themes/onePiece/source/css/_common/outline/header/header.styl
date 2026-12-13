@@ -18,3 +18,12 @@
 @import 'brand';
 @import 'tool';
 @import 'waves';
+
+// Without the scroll handler, keep the title and navigation inside the hero.
+body:not(.enhanced) #header {
+  #brand, #nav {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+}
