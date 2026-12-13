@@ -230,3 +230,21 @@ test('reduced motion releases ready content immediately even with pending artwor
     release();
   }
 });
+
+test('the opening wordmark uses Pirata One even without a cached font', async ({page}) => {
+  // A hard refresh cannot rely on a previous response. Keep the font URL unavailable.
+  await page.route('**/fonts/pirata-one-400.woff2*', route => route.abort());
+  const session = await page.context().newCDPSession(page);
+  await session.send('DOM.enable');
+  await session.send('CSS.enable');
+  await page.goto('/', {waitUntil: 'commit'});
+  await page.locator('body.opening .loading__wordmark').waitFor();
+  const {root} = await session.send('DOM.getDocument');
+  const {nodeId} = await session.send('DOM.querySelector', {
+    nodeId: root.nodeId, selector: '#loading .loading__word'
+  });
+  // The computed CSS family list alone also reports Pirata One when Georgia is painted.
+  const {fonts} = await session.send('CSS.getPlatformFontsForNode', {nodeId});
+  expect(fonts.map(font => font.familyName)).toEqual(['Pirata One']);
+  await expect(page.locator('#container')).not.toHaveAttribute('inert', '', {timeout: 1500});
+});

@@ -49,8 +49,9 @@ html, body {
   font-family: 'Pirata One';
   font-style: normal;
   font-weight: 400;
-  font-display: swap;
-  src: url('/fonts/pirata-one-400.woff2') format('woff2');
+  // The opening wordmark paints before a separate font request can finish.
+  font-display: block;
+  src: embedurl('../../../fonts/pirata-one-400.woff2') format('woff2');
 }
 
 @font-face {
