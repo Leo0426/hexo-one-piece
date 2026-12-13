@@ -37,7 +37,7 @@ auto_scroll: true
 # Opening loading scene with a brief minimum display
 loader:
   start: true # When entering the page
-  duration: 800 # Minimum display in milliseconds; artwork never extends it
+  duration: 800 # Time from the start of the opening scene to input release (ms)
 
 # click with Firework
 fireworks:
@@ -286,24 +286,18 @@ baidu_push: false
 #! ---------------------------------------------------------------
 #! DO NOT EDIT THE FOLLOWING `vendors` SETTINGS
 #! UNLESS YOU KNOW WHAT YOU ARE DOING
-#! Script dependencies will be combined with jsDelivr (cdn.jsdelivr.net)
+# Core scripts are bundled locally. Optional integrations are loaded on demand.
 #! ---------------------------------------------------------------
 vendors:
   css:
-    katex: npm/katex@0.12.0/dist/katex.min.css
+    katex: js/vendor/katex.min.css
     comment: css/comment.css
     fancybox: combine/npm/@fancyapps/fancybox@3.5.7/dist/jquery.fancybox.min.css,npm/justifiedGallery@3.8.1/dist/css/justifiedGallery.min.css
   js:
-    pace: npm/pace-js@1.0.2/pace.min.js
-    pjax: npm/pjax@0.2.8/pjax.min.js
-    fetch: npm/whatwg-fetch@3.4.0/dist/fetch.umd.min.js
-    anime: npm/animejs@3.2.0/lib/anime.min.js
-    algolia: npm/algoliasearch@4/dist/algoliasearch-lite.umd.js
-    instantsearch: npm/instantsearch.js@4/dist/instantsearch.production.min.js
-    lazyload: npm/lozad@1/dist/lozad.min.js
-    quicklink: npm/quicklink@2/dist/quicklink.umd.js
-    fancybox: combine/npm/jquery@3.5.1/dist/jquery.min.js,npm/@fancyapps/fancybox@3.5.7/dist/jquery.fancybox.min.js,npm/justifiedGallery@3.8.1/dist/js/jquery.justifiedGallery.min.js
+    algolia: npm/algoliasearch@4.27.0/dist/algoliasearch-lite.umd.js
+    instantsearch: npm/instantsearch.js@4.124.0/dist/instantsearch.production.min.js
+    fancybox: combine/npm/jquery@3.7.1/dist/jquery.min.js,npm/@fancyapps/fancybox@3.5.7/dist/jquery.fancybox.min.js,npm/justifiedGallery@3.8.1/dist/js/jquery.justifiedGallery.min.js
     valine: gh/amehime/MiniValine@4.2.2-beta10/dist/MiniValine.min.js
-    copy_tex: npm/katex@0.12.0/dist/contrib/copy-tex.min.js
+    copy_tex: js/vendor/copy-tex.min.js
     chart: npm/frappe-charts@1.5.0/dist/frappe-charts.min.iife.min.js
-    mermaid: npm/mermaid@11/dist/mermaid.min.js
+    mermaid: js/vendor/mermaid.min.js

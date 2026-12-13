@@ -59,25 +59,6 @@ test('_vendor_font 合并 external 字体族并去重', () => {
   assert.match(html, /&display=swap&subset=latin,latin-ext/);
 });
 
-test('_vendor_js 把启用的第三方库合并成一条 jsdelivr 请求并去重', () => {
-  const context = loadAsset({
-    vendors: {
-      js: {
-        pace: 'pace-js@1/pace.min.js',
-        pjax: 'pjax@0.2/pjax.min.js',
-        lazyload: 'pace-js@1/pace.min.js'
-      }
-    }
-  });
-
-  assert.equal(
-    context._vendor_js(),
-    '<script src="//cdn.jsdelivr.net/combine/pace-js@1/pace.min.js,pjax@0.2/pjax.min.js"></script>'
-  );
-  assert.equal(loadAsset({ vendors: { js: null } })._vendor_js(), '');
-  assert.equal(loadAsset({ vendors: { js: {} } })._vendor_js(), '');
-});
-
 test('_css 与 _js 按静态目录拼路径，并挂上主题版本号做缓存失效', () => {
   const context = loadAsset({ statics: '/', css: 'css', js: 'js' });
   const version = themeEnv.version;

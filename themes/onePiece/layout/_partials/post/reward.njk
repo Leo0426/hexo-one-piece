@@ -12,7 +12,7 @@
           {%- set translation = name %}
         {%- endif %}
         <div>
-          <img data-src="{{ url_for(theme.statics + theme.images + image) }}" alt="{{ author }} {{ translation }}">
+          <img loading="lazy" src="{{ url_for(theme.statics + theme.images + image) }}" alt="{{ author }} {{ translation }}">
           <p>{{ translation }}</p>
         </div>
       {%- endif %}

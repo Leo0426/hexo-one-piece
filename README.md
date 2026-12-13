@@ -2,7 +2,7 @@
 
 一个基于 [hexo-theme-shoka](https://github.com/amehime/hexo-theme-shoka) 定制的海贼王主题 Hexo 博客模板。
 
-[![Node Version](https://img.shields.io/badge/node-%3E%3D18.0.0-brightgreen)](https://nodejs.org/)
+[![Node Version](https://img.shields.io/badge/node-24-brightgreen)](https://nodejs.org/)
 [![Hexo Version](https://img.shields.io/badge/hexo-7.3.0-blue)](https://hexo.io/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -52,20 +52,21 @@ hexo-one-piece/
 
 ### 环境要求
 
-- Node.js >= 18.0.0
-- Yarn Classic >= 1.22.0
+- Node.js 24（`.nvmrc` 与 CI 使用 24，也支持 22.13 及以上的 22.x）
+- Yarn Classic 1.22.22
 
 ### 安装步骤
 
 1. **克隆项目**
    ```bash
-   git clone https://heyonepiece-gitlab.ddnsto.com/leo-personal-group/hexo-one-piece.git
+   git clone https://github.com/Leo0426/hexo-one-piece.git
    cd hexo-one-piece
    ```
 
 2. **安装依赖**
    ```bash
-   corepack yarn install
+   corepack enable
+   yarn install --frozen-lockfile
    ```
 
 3. **本地开发**
@@ -84,7 +85,7 @@ hexo-one-piece/
    yarn run check
    ```
 
-6. **执行首页烟测**
+6. **执行浏览器烟测**
    ```bash
    yarn run test:smoke
    ```
@@ -99,7 +100,9 @@ yarn preview      # 预览草稿文章
 yarn new          # 创建新文章
 yarn clean        # 清理缓存和生成的文件
 yarn lint         # 检查主题脚本
-yarn run check    # 执行 lint + build
+yarn run check    # 检查源码、构建并检查最终 app.js
+yarn run test:unit # 单测
+yarn run audit:dependencies # 按锁文件复查 npm 公告，高危及以上会失败
 yarn run test:smoke # 构建后执行浏览器烟测
 yarn run test:smoke:built # 对已有 public 产物执行浏览器烟测
 yarn run check:full # 执行 lint + build + unit + smoke，仅构建一次
@@ -119,26 +122,14 @@ docker run -d -p 80:80 hexo-one-piece
 # 访问 http://localhost
 ```
 
-### 使用 Docker Compose（推荐）
+### 使用 Docker Compose
 
-创建 `docker-compose.yml`：
-
-```yaml
-version: '3.8'
-services:
-  blog:
-    build: .
-    ports:
-      - "80:80"
-    restart: unless-stopped
-```
-
-运行：
 ```bash
-docker-compose up -d
+docker compose up -d --build
+docker compose ps
 ```
 
----
+容器使用 Node 24 和两个本地渲染包构建，再由 Nginx 托管静态文件。健康检查通过后访问首页。如果配置了门户，同时检查 `/services/`。容器可用于独立托管和验证。
 
 ## 📦 插件说明
 
@@ -148,33 +139,25 @@ docker-compose up -d
 |---------|---------|------|
 | hexo-renderer-multi-markdown-it | Markdown 渲染器，本地维护 fork，兼容新版依赖链 | file:packages/hexo-renderer-multi-markdown-it |
 | hexo-symbols-count-time | 文章字数统计和阅读时间，本地维护 fork | file:packages/hexo-symbols-count-time |
-| hexo-feed | 生成 RSS/Atom/JSON Feed | ^3.0.0 |
+| hexo-feed | 生成 RSS/Atom/JSON Feed | ^1.1.2 |
 | hexo-generator-* | 生成归档、分类、标签、索引页面 | ^2.0.0+ |
 | postcss + autoprefixer | 构建后为生成的 CSS 添加浏览器前缀 | ^8 / ^10 |
-| @playwright/test | 首页关键交互浏览器烟测 | ^1.59.1 |
+| @playwright/test | 页面、导航和加载异常回归 | ^1.59.1 |
 
 其中 `packages/` 目录保存了项目内维护的轻量 vendor 包，只对上游未修复的依赖安全问题和兼容性问题做最小修补。
 
-### ⚠️ 注意事项
+### 依赖与质量门禁
 
-1. **Prism 语法高亮**
-   - 如果遇到 `Prism's Diff Highlight plugin requires...` 提示
-   - 需要从 [Prism 官网](https://prismjs.com/) 下载对应的语言定义文件
+- 本地渲染器预加载 Prism diff。Stylus 与 Mermaid 的传递依赖分别固定为 Glob 14.0.6、KaTeX 0.19.1，Yarn 会提示版本范围不一致。升级这两个上游时复测样式、公式和图表，再评估是否取消固定版本。
+- `yarn run audit:dependencies` 仅向 npm 提交公共包名和版本，覆盖锁文件中的可选平台依赖。本地维护的渲染器和外部 CDN 脚本需单独复核。
+- 浏览器测试首次运行会安装 Chromium。Linux 可先执行 `yarn playwright install --with-deps chromium`。默认独占 4173 端口，并行运行时设置不同的 `SMOKE_PORT`。
+- 开场脚本独立计时，核心脚本、Mermaid 和 KaTeX 随静态站点分发。相册、Frappe 图表、评论与托管搜索仍可能按配置访问外部服务。
 
-2. **Stylus 循环依赖警告**
-   - 如果出现 circular dependency 警告
-   - 使用以下命令查看详细堆栈信息：
-   ```bash
-   yarn cross-env NODE_OPTIONS="--trace-warnings" hexo s
-   ```
-   - 已通过 `resolutions` 字段锁定 stylus 版本解决
+### 可选服务门户
 
-3. **Playwright 首次运行**
-   - `yarn run test:smoke` 会在首次执行时自动下载 Chromium
-   - 如果网络受限，也可以提前手动执行：
-   ```bash
-   yarn playwright install chromium
-   ```
+站点维护者在 `source/_data/service_portal.yml` 定义公开入口，格式见 [示例](tests/fixtures/service_portal.yml)。省略文件时不生成菜单项或门户页面。名称和 HTTPS 链接须唯一，插图名称取自 [验证规则](themes/onePiece/scripts/builders/service_portal.js)。示例域名仅用于测试。
+
+访客能浏览完整目录。登录使用公共客户端与 PKCE S256，认证中心需精确配置站点的 `/services/` 回调，应用自行校验权限。门户在支持 BroadcastChannel 的同源标签间同步退出信号。其他应用可能仍保有独立会话。
 
 ## 📝 写作指南
 
@@ -231,13 +214,13 @@ yarn build
 ```bash
 yarn run check:full
 ```
-它会完成脚本检查、站点构建以及首页关键交互烟测。
+该命令检查源文件和生成脚本，运行单测及 Chromium 回归测试。
 
 ### 如何部署到静态托管平台？
 
-1. 修改 `_config.yml` 中的 `url` 配置
-2. 配置 `deploy` 部署选项
-3. 运行 `yarn deploy`
+在 `_config.yml` 设置站点 URL，运行 `yarn run check:full` 后将本次通过检查的 `public/` 目录发布到静态托管平台。HTML 应重新验证缓存，带内容哈希的 `app.js` 和 `vendor.js` 可长期缓存。服务器应发送 `Referrer-Policy: strict-origin-when-cross-origin`。
+
+公开仓库保留现有示例文章。提交主题和构建改动时，用 `node tools/check-public.cjs origin/main` 比较变更，并人工复核列出的新增图片。GitHub Actions 分别检查默认站点和临时启用的示例门户，仅执行验证。
 
 ---
 

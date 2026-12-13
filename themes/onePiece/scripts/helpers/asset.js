@@ -44,7 +44,7 @@ hexo.extend.helper.register('_vendor_js', () => {
 
   const algolia = hexo.config.algolia;
   const hasHostedSearch = algolia && algolia.appId && algolia.apiKey && algolia.indexName;
-  const vendorNames = ['pace', 'pjax', 'fetch', 'anime', 'lazyload', 'quicklink'];
+  const vendorNames = [];
   if (hasHostedSearch) {
     vendorNames.push('algolia', 'instantsearch');
   }
@@ -73,5 +73,8 @@ hexo.extend.helper.register('_css', function(...urls) {
 hexo.extend.helper.register('_js', function(...urls) {
   const { statics, js } = hexo.theme.config;
 
-  return urls.map(url => htmlTag('script', { src: url_for.call(this, `${statics}${js}/${url}?v=${theme_env['version']}`) }, '')).join('');
+  return urls.map(url => {
+    const version = (hexo.theme.config.scriptVersions || {})[url] || theme_env.version;
+    return htmlTag('script', { src: url_for.call(this, `${statics}${js}/${url}?v=${version}`) }, '');
+  }).join('');
 });

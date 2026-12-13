@@ -1,0 +1,8 @@
+server: https://sso.example.org
+realm: demo
+client_id: demo-portal
+services:
+  - name: Example
+    description: Public example
+    url: https://www.example.org/
+    panel: news

@@ -108,7 +108,7 @@ const pageScroll = function(target, offset, complete) {
 };
 
 const transition = function(target, type, complete) {
-  var animation = {};
+  var animation;
   var display = 'none';
   switch(type) {
     case 0:

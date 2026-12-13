@@ -35,7 +35,8 @@
     background-repeat: no-repeat;
     opacity: 0;
     z-index: 0;
-    animation: imageAnimation 36s linear infinite 0s;
+    &:first-child { opacity: 1; }
+    body.enhanced & { animation-name: imageAnimation; animation-duration: 36s; animation-timing-function: linear; animation-iteration-count: infinite; }
     backface-visibility: hidden;
     transform-style: preserve-3d;
   }

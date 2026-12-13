@@ -56,7 +56,7 @@ function runScriptGenerator(options = {}) {
     renderSync: ({ text, engine }) => {
       script = text;
       renderedEngines.push(engine);
-      return `minified(${text.length})`;
+      return `minified(${text.length})${text}`;
     }
   });
 
@@ -72,7 +72,7 @@ function runScriptGenerator(options = {}) {
   const route = hexo.registry.generators.get('script').call(hexo, { posts: createQuery(posts) });
   const output = route.data();
 
-  const marker = `;/*${APP_DIR}/${APP_MODULES[0]}.js*/`;
+  const marker = ';if (window.lozad';
   const configEnd = script.indexOf(marker);
   assert.ok(configEnd > 0, 'CONFIG 必须在拼接文本的最前面');
 
@@ -104,7 +104,7 @@ test('拼接结果交给 hexo 的 js 渲染器压缩，而不是原样输出', (
   const { output, renderedEngines } = runScriptGenerator();
 
   assert.deepEqual(renderedEngines, ['js']);
-  assert.match(output, /^minified\(\d+\)$/);
+  assert.match(output, /^minified\(\d+\)/);
 });
 
 test('CONFIG 带上主题版本、站点地址与客户端需要的静态路径', () => {
@@ -160,4 +160,13 @@ test('fireworks 开启时追加脚本并写入默认配色', () => {
   assert.equal(disabled.config.fireworks, undefined);
   assert.equal(enabled.config.fireworks.length, 5, '未配置颜色时用内置的五色');
   assert.deepEqual(custom.config.fireworks, ['#fff']);
+});
+
+test('搜索索引随文章更新时自动更换脚本缓存键', () => {
+  const version = title => runScriptGenerator({
+    posts: [{title, path: 'post/', date: '2026-04-07'}]
+  }).hexo.theme.config.scriptVersions['app.js'];
+  assert.match(version('A'), /^[\da-f]{16}$/);
+  assert.equal(version('A'), version('A'));
+  assert.notEqual(version('A'), version('B'));
 });

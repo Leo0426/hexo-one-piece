@@ -50,6 +50,7 @@
     </div>
   </div>
   <div id="container">
+    {{ partial('_partials/opening.njk', {}, {cache: true}) }}
     <header id="header" itemscope itemtype="http://schema.org/WPHeader">
       <div class="inner">
         <div id="brand">
@@ -75,12 +76,17 @@
           {%- if loop.first %}
           <li class="item"><img src="{{ image }}" alt="" loading="eager" fetchpriority="high"></li>
           {%- else %}
-          <li class="item" data-background-image="{{ image }}"></li>
+          <li class="item" data-slide="{{ image | escape }}"></li>
           {%- endif %}
           {%- endfor %}
         </ul>
       {%- else %}
-          <img src="{{ covers }}" alt="" loading="eager" fetchpriority="high">
+          <picture>
+            {%- if page.mobile_cover %}
+            <source media="(max-width: 767px)" srcset="{{ url_for(page.mobile_cover) }}">
+            {%- endif %}
+            <img src="{{ covers }}" alt="" loading="eager" fetchpriority="high">
+          </picture>
       {%- endif %}
       </div>
     </header>
@@ -169,7 +175,7 @@
 
 {{ _vendor_js() }}
 
-{{ _js('app.js')}}
+{{ _js('vendor.js', 'app.js') }}
 
 {% block page_scripts %}{% endblock %}
 

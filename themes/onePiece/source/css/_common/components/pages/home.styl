@@ -5,7 +5,7 @@ $item {
   min-width: calc(50% - 2rem);
   height: 14.75rem;
   margin: 1rem;
-  opacity: 0;
+  body.enhanced &:not(.show) { opacity: 0; }
 
   &.show {
     @extend .slide-up-big-in;

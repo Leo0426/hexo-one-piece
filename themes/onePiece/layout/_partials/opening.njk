@@ -1,0 +1,62 @@
+{# Independent of vendor scripts, application startup and DOMContentLoaded. #}
+<script data-duration="{{ theme.loader.duration if theme.loader.start else 0 }}">
+(() => {
+  const body = document.body;
+  const overlay = document.getElementById('loading');
+  const content = document.getElementById('container');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const duration = Number(document.currentScript.dataset.duration);
+  if (!duration || motion.matches) {
+    body.classList.add('loaded');
+    return;
+  }
+
+  const button = overlay.querySelector('.loading__luffy');
+  const portrait = button.querySelector('.loading__image');
+  const response = button.querySelector('[role="status"]');
+  const art = button.querySelector('.loading__luffy-art');
+  let greeting;
+  let fade;
+  const release = () => {
+    clearTimeout(timer);
+    motion.removeEventListener('change', release);
+    if (overlay.contains(document.activeElement)) document.activeElement.blur();
+    content.inert = false;
+    overlay.inert = true;
+    overlay.setAttribute('aria-hidden', 'true');
+    body.classList.add('loaded');
+    body.classList.remove('opening');
+    response.textContent = '';
+    button.classList.remove('is-waving');
+    if (greeting) greeting.cancel();
+    if (!motion.matches && overlay.animate) {
+      overlay.style.display = 'flex';
+      fade = overlay.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 350, easing: 'cubic-bezier(.2,.65,.3,1)'
+      });
+      fade.onfinish = () => { overlay.style.display = 'none'; };
+    }
+  };
+  const timer = setTimeout(release, duration);
+  motion.addEventListener('change', release);
+  body.classList.add('opening');
+  content.inert = true;
+  portrait.onerror = () => { button.hidden = true; };
+  if (portrait.complete && !portrait.naturalWidth) button.hidden = true;
+  button.addEventListener('click', () => {
+    if (overlay.inert) return;
+    button.classList.add('is-waving');
+    response.textContent = '一起出发！';
+    if (greeting) greeting.cancel();
+    if (art.animate) {
+      greeting = art.animate([
+        { transform: 'translateY(0) rotate(0deg)' },
+        { transform: 'translateY(-3px) rotate(-4deg)', offset: .22 },
+        { transform: 'translateY(-2px) rotate(3deg)', offset: .43 },
+        { transform: 'translateY(-2px) rotate(-2deg)', offset: .65 },
+        { transform: 'translateY(0) rotate(0deg)' }
+      ], { duration: 1100, easing: 'ease-in-out' });
+    }
+  });
+})();
+</script>

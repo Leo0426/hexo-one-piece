@@ -41,23 +41,22 @@ test('enabling reduced motion during a transition commits the choice and dismiss
 test('opening scene gives ready content a brief entrance before releasing it', async ({ page }) => {
   await page.addInitScript(() => {
     window.__loadingTiming = {};
-    document.addEventListener('DOMContentLoaded', () => {
-      window.__loadingTiming.ready = performance.now();
-      const observer = new MutationObserver(() => {
-        if (document.body.classList.contains('loaded')) {
-          window.__loadingTiming.released = performance.now();
-          window.__loadingTiming.blocksInput = document.querySelector('#container').inert
-            || getComputedStyle(document.querySelector('#loading')).pointerEvents !== 'none';
-          observer.disconnect();
-        }
-      });
-      observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    const observer = new MutationObserver(() => {
+      const body = document.body;
+      if (body?.classList.contains('opening')) window.__loadingTiming.started ??= performance.now();
+      if (body?.classList.contains('loaded')) {
+        window.__loadingTiming.released = performance.now();
+        window.__loadingTiming.blocksInput = document.querySelector('#container').inert
+          || getComputedStyle(document.querySelector('#loading')).pointerEvents !== 'none';
+        observer.disconnect();
+      }
     });
+    observer.observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
   });
   await openSite(page);
   const timing = await page.evaluate(() => window.__loadingTiming);
-  expect(timing.released - timing.ready).toBeGreaterThanOrEqual(650);
-  expect(timing.released - timing.ready).toBeLessThan(1300);
+  expect(timing.released - timing.started).toBeGreaterThanOrEqual(650);
+  expect(timing.released - timing.started).toBeLessThan(1300);
   expect(timing.blocksInput).toBe(false);
   await expect(page.locator('#container')).not.toHaveAttribute('inert', '');
 });
@@ -143,7 +142,7 @@ test('failed opening artwork does not delay entry', async ({ page }) => {
   await expect(page.locator('#container')).not.toHaveAttribute('inert', '');
 });
 
-test('Luffy remains visible while application initialization is pending', async ({ page }, testInfo) => {
+test('opening scene runs once and releases content while application is pending', async ({ page }, testInfo) => {
   let release;
   let requested;
   const scriptReady = new Promise(resolve => { release = resolve; });
@@ -161,6 +160,8 @@ test('Luffy remains visible while application initialization is pending', async 
     expect(await page.locator('.loading__image').evaluate(image => getComputedStyle(image).filter)).toBe('none');
     await expect(page.locator('body')).not.toHaveClass(/loaded/);
     await page.screenshot({ path: testInfo.outputPath('loading-before-ready.png') });
+    await page.locator('#loading').waitFor({ state: "hidden", timeout: 2200 });
+    await expect(page.locator('#container')).not.toHaveAttribute('inert', '');
   } finally {
     release();
   }

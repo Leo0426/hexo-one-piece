@@ -1,5 +1,8 @@
 const { defineConfig } = require('@playwright/test');
 
+const port = Number(process.env.SMOKE_PORT || 4173);
+const baseURL = `http://127.0.0.1:${port}`;
+
 module.exports = defineConfig({
   testDir: './tests/smoke',
   timeout: 30 * 1000,
@@ -13,7 +16,7 @@ module.exports = defineConfig({
     ['html', { open: 'never' }]
   ],
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL,
     browserName: 'chromium',
     headless: true,
     viewport: {
@@ -22,9 +25,9 @@ module.exports = defineConfig({
     }
   },
   webServer: {
-    command: './node_modules/.bin/hexo server --static -p 4173',
-    url: 'http://127.0.0.1:4173',
-    reuseExistingServer: !process.env.CI,
+    command: `./node_modules/.bin/hexo server --static -p ${port}`,
+    url: baseURL,
+    reuseExistingServer: false,
     stdout: 'pipe',
     stderr: 'pipe',
     timeout: 120 * 1000

@@ -63,3 +63,7 @@
   `tests/support/theme_script.js` 整体失败，先去核对 loadPlugin 是否改了包装。
 - `filters/` 仍未用这套脚手架覆盖：`filters/post.js` 的纯逻辑已经导出并有测试，
   `filters/locals.js` 尚无覆盖。
+
+## 2026-12-13 补充
+
+`filters/locals.js` 已通过同一加载契约覆盖语言回退、归档月份和分类标题。

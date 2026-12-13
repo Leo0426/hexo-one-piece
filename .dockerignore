@@ -41,3 +41,10 @@ LICENSE
 # Environment
 .env
 .env.*
+
+public
+playwright-report
+test-results
+**/node_modules
+deploy/
+deploy.example.env

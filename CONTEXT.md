@@ -49,6 +49,8 @@ git push origin leo-personal-env
 | **静态资源目录 statics** | 主题自带的 favicon、头像、图标所在目录 | `theme.images` |
 | **分类树 category tree** | 支持父子嵌套的分类，首页按顶级分类聚合 | `collectHomepageCategories` |
 
+**服务门户** 展示站点公开的服务入口。访客能看到完整目录，统一登录用于复用认证中心会话，各应用独立判断访问权限。
+
 ### 易混术语：`images`
 
 `images` 一词只允许指**静态资源目录名**（`themes/onePiece/source/images/`）。
@@ -76,7 +78,7 @@ Infrastructure  hexo-fs / js-yaml / 本地静态资源或外部图床
 函数入参注入。`tests/support/theme_script.js` 复刻了这个加载契约，因此这两层
 无需为可测性改造。理由与边界见 [ADR-0002](docs/adr/0002-test-theme-scripts-through-hexo-loader-contract.md)。
 
-`filters/locals.js` 仍无覆盖，改动依赖 `yarn test:smoke`。
+`filters/locals.js` 的语言、标题、分类和月份行为由 `tests/unit/portal-and-locals.test.js` 覆盖。
 
 ## 配图池的来源优先级
 
@@ -89,15 +91,9 @@ Infrastructure  hexo-fs / js-yaml / 本地静态资源或外部图床
 
 配图池条目必须是完整 URL 或站内绝对路径。裸文件名按站内路径处理。
 
-## 常用命令
+## 验证与发布
 
-```bash
-yarn dev          # 本地开发，localhost:4000
-yarn check        # lint + build
-yarn test:unit    # 主题 builders、generaters 与 helpers 单测
-yarn test:smoke:built # 对已有 public 产物执行浏览器烟测，不重新构建
-yarn check:full   # check + unit + smoke
-```
+[README](README.md) 维护 Node、Yarn、质量检查和部署步骤。执行项目检查请用 `yarn run check`，Yarn Classic 的 `yarn check` 是内置命令。
 
 ## 决策记录
 

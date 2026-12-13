@@ -26,8 +26,7 @@ const renderVendors = algolia => {
 test('local search does not download hosted search libraries', () => {
   const html = renderVendors();
   assert.doesNotMatch(html, /algoliasearch|instantsearch/);
-  assert.match(html, /npm\/pjax/);
-  assert.match(html, /npm\/lozad/);
+  assert.equal(html, '');
 });
 
 test('incomplete hosted search credentials retain the local search dependency set', () => {

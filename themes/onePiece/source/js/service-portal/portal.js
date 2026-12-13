@@ -1,9 +1,3 @@
-// The theme cannot dismiss its loading screen if the vendor bundle is offline.
-if (!window.lozad) {
-  document.getElementById('loading').style.display = 'none';
-  document.body.classList.add('loaded');
-}
-
 const portal = document.querySelector('[data-service-portal]');
 const title = portal.querySelector('[data-portal-title]');
 const status = portal.querySelector('[data-portal-status]');
@@ -46,6 +40,23 @@ async function connect() {
   const { server, realm, clientId } = portal.dataset;
   const auth = new Keycloak({ url: server, realm, clientId });
   let signingOut = false;
+  let sessionEnded = false;
+  let channel;
+  const resetSession = () => {
+    sessionEnded = true;
+    rememberSession(false);
+    auth.clearToken();
+    showGuest('已退出本门户。其他服务的会话状态请在各服务中确认。');
+  };
+  // Same-origin portal tabs only exchange a logout signal, never tokens.
+  try {
+    channel = new BroadcastChannel([server, realm, clientId].join('|'));
+    channel.onmessage = ({data}) => {
+      if (data === 'logout') resetSession();
+    };
+  } catch {
+    // Some privacy settings disallow cross-tab communication.
+  }
 
   login.addEventListener('click', async () => {
     login.disabled = true;
@@ -64,20 +75,23 @@ async function connect() {
     status.textContent = '正在退出统一登录…';
     try {
       await auth.logout({ redirectUri });
-      auth.clearToken();
+      resetSession();
+      channel?.postMessage('logout');
     } catch {
       signingOut = false;
+      rememberSession(true);
       showSignedIn();
       status.textContent = '退出统一登录失败，请重试。';
     }
   });
 
   const refresh = async () => {
-    if (!auth.authenticated || signingOut) return;
+    if (!auth.authenticated || signingOut || sessionEnded) return;
     try {
       await auth.updateToken(5);
+      if (sessionEnded) auth.clearToken();
     } catch {
-      if (signingOut) return;
+      if (signingOut || sessionEnded) return;
       rememberSession(false);
       auth.clearToken();
       showGuest('登录会话已结束，请重新登录。');
@@ -100,7 +114,9 @@ async function connect() {
       logoutMethod: 'POST',
       redirectUri
     });
-    if (signedIn) {
+    if (sessionEnded) {
+      resetSession();
+    } else if (signedIn) {
       rememberSession(true);
       showSignedIn();
     } else {

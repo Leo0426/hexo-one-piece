@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { readFileSync } = require('node:fs');
+const { readFileSync, existsSync } = require('node:fs');
 const { resolve } = require('node:path');
 const yaml = require('js-yaml');
 
@@ -42,7 +42,7 @@ test.describe('homepage smoke', () => {
 
     await expect(page.locator('#imgs')).toBeVisible();
     await expect(page.locator('#sidebar .author')).toBeVisible();
-    await expect(page.locator('#sidebar .menu .item')).toHaveCount(6);
+    await expect(page.locator('#sidebar .menu .item')).toHaveCount(Object.keys(themeConfig.menu).length + Number(existsSync('source/_data/service_portal.yml')));
     for (const [name, value] of imageSocialLinks) {
       const [href, icon, , title] = value.split('||').map(part => part.trim());
       const link = page.locator(`#sidebar .social .item.${name}`);

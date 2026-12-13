@@ -9,6 +9,7 @@ const unescapeSwigTag =  str => str.replace(/&#123;/g, '{').replace(/&#125;/g, '
 const MERMAID_BLOCK_PATTERN = /^(?:flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|journey|gantt|pie|gitGraph|mindmap|timeline|quadrantChart|requirementDiagram|zenuml|sankey(?:-beta)?|xychart(?:-beta)?|block-beta|packet-beta|kanban|architecture-beta|radar(?:-beta)?|treemap(?:-beta)?|venn|tree)\b/;
 
 loadLanguages.silent = true;
+loadLanguages('diff');
 
 /**
  * Initialisation function of the plugin. This function is not called directly by clients, but is rather provided

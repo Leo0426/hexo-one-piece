@@ -77,91 +77,6 @@ const prefersReducedMotion = function() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 };
 
-// The character belongs to the persistent loading shell, not PJAX page content.
-const loadingCharacter = loadCat.querySelector('.loading__luffy');
-const loadingPortrait = loadCat.querySelector('.loading__image');
-var greetingTimer = null;
-var greetingAnimation = null;
-const resetLoadingGreeting = function() {
-  clearTimeout(greetingTimer);
-  greetingTimer = null;
-  if (greetingAnimation) greetingAnimation.cancel();
-  greetingAnimation = null;
-  loadingCharacter.classList.remove('is-waving');
-  loadingCharacter.querySelector('.loading__luffy-response').textContent = '';
-};
-
-const Loader = {
-  animation: null,
-  timer: null,
-  shownAt: performance.now(),
-  minimumDuration: Number.isFinite(CONFIG.loader.duration) ? Math.max(0, CONFIG.loader.duration) : 800,
-  ready: false,
-  released: false,
-  hide: function() {
-    if (this.ready) return;
-    this.ready = true;
-    // Give the wordmark a brief entrance; artwork and greetings never extend it.
-    var remaining = CONFIG.loader.start && !prefersReducedMotion()
-      ? Math.max(0, this.shownAt + this.minimumDuration - performance.now()) : 0;
-    if (remaining > 0) {
-      this.timer = setTimeout(function() { Loader.finish(); }, remaining);
-    } else {
-      this.finish();
-    }
-  },
-  finish: function() {
-    if (!this.ready || this.released) return;
-    this.released = true;
-    clearTimeout(this.timer);
-    this.timer = null;
-    resetLoadingGreeting();
-    if (loadCat.contains(document.activeElement)) document.activeElement.blur();
-    loadCat.inert = true;
-    $('#container').inert = false;
-    document.body.addClass('loaded');
-    loadCat.setAttribute('aria-hidden', 'true');
-    if (prefersReducedMotion() || !loadCat.animate || getComputedStyle(loadCat).display === 'none') {
-      loadCat.style.display = 'none';
-      return;
-    }
-    Loader.animation = loadCat.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 350,
-      easing: 'cubic-bezier(.2, .65, .3, 1)',
-      fill: 'forwards'
-    });
-    Loader.animation.onfinish = function() {
-      loadCat.style.display = 'none';
-      Loader.animation.cancel();
-      Loader.animation = null;
-    };
-  }
-};
-
-loadingPortrait.addEventListener('error', function() {
-  loadingCharacter.hidden = true;
-});
-
-if (loadingPortrait.complete && !loadingPortrait.naturalWidth) loadingCharacter.hidden = true;
-$('#container').inert = !!CONFIG.loader.start;
-loadingCharacter.addEventListener('click', function() {
-  if (Loader.released) return;
-  resetLoadingGreeting();
-  loadingCharacter.classList.add('is-waving');
-  loadingCharacter.querySelector('.loading__luffy-response').textContent = '一起出发！';
-  var art = loadingCharacter.querySelector('.loading__luffy-art');
-  if (!prefersReducedMotion() && art.animate) {
-    greetingAnimation = art.animate([
-      { transform: 'translateY(0) rotate(0deg)' },
-      { transform: 'translateY(-3px) rotate(-4deg)', offset: .22 },
-      { transform: 'translateY(-2px) rotate(3deg)', offset: .43 },
-      { transform: 'translateY(-2px) rotate(-2deg)', offset: .65 },
-      { transform: 'translateY(0) rotate(0deg)' }
-    ], { duration: 1100, easing: 'ease-in-out' });
-  }
-  greetingTimer = setTimeout(resetLoadingGreeting, 1600);
-});
-
 var themeTransitionAnimation = null;
 var themeTransitionTimer = null;
 var themeTransitionTarget = null;
@@ -268,13 +183,6 @@ const themeColorListener = function () {
   var handleMotionChange = function(event) {
     if (event.matches) {
       finishThemeTransition();
-      resetLoadingGreeting();
-      if (Loader.ready) Loader.finish();
-      if (Loader.animation) {
-        Loader.animation.cancel();
-        Loader.animation = null;
-        loadCat.style.display = 'none';
-      }
     }
   };
   if (motionQuery.addEventListener) {
@@ -332,11 +240,11 @@ const syncSidebarHeight = function () {
   var main = $('#main');
   var isDesktop = document.body.offsetWidth > 991;
   var navOffset = 0;
-  var naturalTop = 0;
-  var naturalHeight = 0;
-  var mainHeight = 0;
-  var affixedHeight = 0;
-  var stopAt = 0;
+  var naturalTop;
+  var naturalHeight;
+  var mainHeight;
+  var affixedHeight;
+  var stopAt;
 
   if (!panels || !inner)
     return;
@@ -514,7 +422,7 @@ const pagePosition = function() {
 
 const positionInit = function(comment) {
   var anchor = window.location.hash
-  var target = null;
+  var target;
   if(LOCAL_HASH) {
     store.del(LOCAL_URL);
     return
@@ -569,7 +477,6 @@ APP.register('globals', {
   BODY: BODY,
   HTML: HTML,
   Container: Container,
-  Loader: Loader,
   backToTopRef: function() {
     return backToTop;
   },

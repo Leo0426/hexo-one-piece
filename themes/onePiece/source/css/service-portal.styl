@@ -138,6 +138,24 @@
   background-image: url('../images/service-portal-panels.webp');
 }
 
+@media (max-width: 767px) {
+  .portal__art {
+    background-image: url('../images/service-portal-apps-mobile.webp');
+  }
+  .portal__art--voice,
+  .portal__art--news,
+  .portal__art--downloads {
+    background-image: url('../images/service-portal-panels-mobile.webp');
+  }
+}
+
+// Reserve each row without decoding offscreen artwork on first paint.
+.portal__panel {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 20rem;
+  overflow-clip-margin: 8px;
+}
+
 .portal__art--voice { background-position: center top; background-color: #df6a4e; }
 .portal__art--news { background-position: center center; background-color: #e8a540; }
 .portal__art--downloads { background-position: center bottom; background-color: #2d7c88; }

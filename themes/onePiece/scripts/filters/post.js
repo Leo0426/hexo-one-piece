@@ -4,7 +4,7 @@ const { isExternalUrl } = require('../utils/url');
 
 function transformPostContent(content, siteUrl) {
   return content
-    .replace(/(<img[^>]*) src=/img, '$1 data-src=')
+    .replace(/(<img\b(?![^>]*\bloading=)[^>]*) src=/img, '$1 loading="lazy" src=')
     .replace(/<a[^>]* href="([^"]+)"[^>]*>([^<]*)<\/a>/img, (match, href, html) => {
       if (!href) {
         return match;
@@ -14,7 +14,7 @@ function transformPostContent(content, siteUrl) {
         return match;
       }
 
-      return `<span class="exturl" data-url="${Buffer.from(href).toString('base64')}">${html}</span>`;
+      return `<a class="exturl" href="${href}" rel="noopener external nofollow noreferrer" target="_blank">${html}</a>`;
     });
 }
 

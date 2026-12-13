@@ -477,7 +477,7 @@ const loadComments = function () {
 }
 
 const algoliaSearch = function(pjax) {
-  var hasAlgolia = CONFIG.search && CONFIG.search.appID && CONFIG.search.apiKey && CONFIG.search.indexName;
+  var hasAlgolia = window.algoliasearch && window.instantsearch && CONFIG.search && CONFIG.search.appID && CONFIG.search.apiKey && CONFIG.search.indexName;
 
   var ensureSearch = function() {
     if(!siteSearch) {
@@ -638,7 +638,7 @@ const algoliaSearch = function(pjax) {
   });
 
   search.on('render', function() {
-    pjax.refresh($('#search-hits'));
+    if (pjax) pjax.refresh($('#search-hits'));
   });
 
   // Registering Widgets

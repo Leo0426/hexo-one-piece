@@ -4,14 +4,9 @@
 {% block title %}{{ __('menu.service_portal') }} | {% endblock %}
 
 {% block page_head %}
+  {# The adapter removes the callback fragment via replaceState. This is not a navigation. #}
+  <script data-pace-options='{"restartOnPushState":false,"restartOnRequestAfter":false}' type="application/json">{}</script>
   {{ _css('service-portal.css') }}
-  <noscript>
-    <style>
-      #loading { display: none; }
-      body { overflow: auto; }
-      body:not(.loaded), body:not(.loaded) * { cursor: auto !important; }
-    </style>
-  </noscript>
 {% endblock %}
 
 {% block header %}

@@ -71,8 +71,8 @@ test('post transform only rewrites external links and lazyloads images', () => {
   const html = '<p><img src="/hero.jpg"><a href="https://example.com/page">外链</a><a href="/internal">内链</a></p>';
   const result = transformPostContent(html, 'https://heyonepiece.com');
 
-  assert.match(result, /<img data-src="\/hero.jpg">/);
-  assert.match(result, /<span class="exturl" data-url="aHR0cHM6Ly9leGFtcGxlLmNvbS9wYWdl">外链<\/span>/);
+  assert.match(result, /<img loading="lazy" src="\/hero.jpg">/);
+  assert.match(result, /<a class="exturl" href="https:\/\/example.com\/page" rel="noopener external nofollow noreferrer" target="_blank">外链<\/a>/);
   assert.match(result, /<a href="\/internal">内链<\/a>/);
 });
 

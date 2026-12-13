@@ -5,10 +5,6 @@ var sidebarModule = APP.modules.sidebar;
 var utilsModule = APP.modules.utils;
 
 const domInit = function() {
-  $.each('.overview .menu > .item', function(el) {
-    siteNav.child('.menu').appendChild(el.cloneNode(true));
-  })
-
   menuToggle.addEventListener('click', sidebarModule.sideBarToggleHandle);
   $('.dimmer').addEventListener('click', sidebarModule.sideBarToggleHandle);
 
@@ -44,6 +40,17 @@ const domInit = function() {
     toolPlayer.player.mini()
   })
 }
+
+// Start each following slide three seconds before its six-second slot.
+let slideTimers = [];
+const scheduleSlides = function() {
+  slideTimers.forEach(timer => clearTimeout(timer));
+  slideTimers = Array.from(document.querySelectorAll('#imgs [data-slide]'), (slide, i) =>
+    setTimeout(() => {
+      slide.style.backgroundImage = 'url(' + JSON.stringify(slide.dataset.slide) + ')';
+    }, 3000 + i * 6000)
+  );
+};
 
 const pjaxReload = function () {
   shell.pagePosition()
@@ -108,7 +115,8 @@ const siteRefresh = function (reload) {
 
   toolPlayer.player.load(LOCAL.audio || CONFIG.audio || {})
 
-  shell.Loader.hide()
+  scheduleSlides();
+  document.body.classList.add('enhanced')
 
   setTimeout(function(){
     shell.positionInit()
@@ -123,7 +131,7 @@ const siteInit = function () {
 
   domInit()
 
-  pjax = new Pjax({
+  pjax = window.Pjax ? new Pjax({
             elements: $('[data-service-portal]') ? 'a[data-pjax]' : 'a[href]:not([data-full-navigation]), form[action]',
             selectors: [
               'head title',
@@ -133,11 +141,11 @@ const siteInit = function () {
             ],
             analytics: false,
             cacheBust: false
-          })
+          }) : null
   APP.state.navigation.pjax = pjax;
 
   CONFIG.quicklink.ignores = LOCAL.ignores
-  quicklink.listen(CONFIG.quicklink)
+  if (window.quicklink) quicklink.listen(CONFIG.quicklink)
 
   shell.visibilityListener()
   shell.themeColorListener()

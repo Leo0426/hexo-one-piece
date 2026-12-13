@@ -10,7 +10,7 @@ hexo.config.index_generator = Object.assign({
 }, hexo.config.index_generator);
 
 hexo.extend.generator.register('index', function(locals) {
-  let pages = [];
+  let pages;
   const config = hexo.config;
   const sticky = locals.posts.find({'sticky': true}).sort(config.index_generator.order_by);
   const posts = locals.posts.find({'sticky': {$exists: false}}).sort(config.index_generator.order_by);
